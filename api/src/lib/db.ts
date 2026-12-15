@@ -1,14 +1,16 @@
 import postgres from 'postgres';
 
 export const sql = postgres({
-  host:         process.env.PGHOST     ?? 'sspostgreserver.postgres.database.azure.com',
-  port:         Number(process.env.PGPORT ?? 5432),
-  database:     process.env.PGDATABASE ?? 'school-academic-hub',
-  username:     process.env.PGUSER     ?? 'software@simplysaas.co.za',
-  password:     process.env.PGPASSWORD,
-  ssl:          'require',
-  max:          5,
-  idle_timeout: 20,
+  host:            process.env.PGHOST     ?? 'sspostgreserver.postgres.database.azure.com',
+  port:            Number(process.env.PGPORT ?? 5432),
+  database:        process.env.PGDATABASE ?? 'school-academic-hub',
+  username:        process.env.PGUSER     ?? 'software@simplysaas.co.za',
+  password:        process.env.PGPASSWORD,
+  ssl:             'require',
+  max:             5,
+  idle_timeout:    30,   // close idle connections before Azure LB's 4-min TCP idle cut-off
+  max_lifetime:    1800, // proactively replace connections every 30 min to avoid stale SSL
+  connect_timeout: 10,   // fail fast on a hung connection attempt instead of blocking forever
 });
 
 // ---- Schema (run once) ----
